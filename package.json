@@ -4,19 +4,22 @@
   "description": "A discord bot template",
   "author": "Burak <@burakbehlull>",
   "license": "MIT",
-  "main": "bot.js",
+  "main": "main.js",
   "type": "module",
   "imports": {
     "#helpers": "./helpers/index.js",
-    "#libs": "./libs/index.js"
+    "#libs": "./libs/index.js",
+    "#config": "./config/index.js",
+    "#data": "./data/index.js"
   },
   "scripts": {
-    "start": "node bot.js",
-    "bot": "node bot.js",
-    "dev": "nodemon bot.js",
+    "start": "node main.js",
+    "bot": "node main.js",
+    "dev": "nodemon main.js"
   },
   "dependencies": {
     "discord.js": "^14.17.3",
-    "dotenv": "^16.5.0"
+    "dotenv": "^16.5.0",
+    "mongoose": "^8.19.3"
   }
 }

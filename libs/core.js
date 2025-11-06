@@ -1,7 +1,7 @@
 import { getPrefixCommands, getSlashCommands, getEvents, 
 	deploySlashCommands, eventExecuter, commandExecuter } from '#helpers'
 
-class Base {
+class Core {
     constructor(client, token, botId){
 		this.client = client
 		this.token = token
@@ -27,4 +27,4 @@ class Base {
 	}
 }
 
-export default Base
+export default Core
