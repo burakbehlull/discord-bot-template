@@ -1,15 +1,21 @@
 import { Client } from 'discord.js'
-import { Base } from '#libs'
+import { Core } from '#libs'
 
 export default class Bot {
 	constructor(){
-		this.client = new Client()
+		this.client = new Client({
+			intents: []
+		})
+		this.token = process.env.TOKEN
+		this.botId = process.env.BOT_ID
 	}
-	async render(){
-		const base = new Base(client)
-		await base.loaders()
-		await base.connect()
-	}	
+	async run(){
+		const core = new Core(this.client, this.token, this.botId)
+		await core.loaders()
+		await core.connect()
+
+		return core
+	}
 }
 
 
