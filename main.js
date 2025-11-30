@@ -1,4 +1,4 @@
-import Bot from './Bot.js'
+import Bot from "./Bot.js";
 
-const bot = new Bot()
-await bot.run()
+const bot = new Bot();
+await bot.run();
