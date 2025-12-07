@@ -10,7 +10,8 @@
     "#helpers": "./helpers/index.js",
     "#libs": "./libs/index.js",
     "#config": "./config/index.js",
-    "#data": "./data/index.js"
+    "#data": "./data/index.js",
+    "#models": "./models/index.js"
   },
   "scripts": {
     "start": "node main.js",
