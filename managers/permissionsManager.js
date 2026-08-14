@@ -1,10 +1,14 @@
 import { Config } from '#models';
 import { PermissionsBitField } from 'discord.js';
+import config from '../config.json' with { type: 'json' };
 
 class PermissionsManager {
   constructor(data) {
-    if (!data) return;
-    
+    if (!data) {
+      console.log('Interaction veya Message belirtilmemiş!');
+      return;
+    }
+    this.config = config;
     this.interaction = data?.isChatInputCommand?.() ? data : null;
     this.message = data?.content ? data : null;
 
@@ -12,6 +16,7 @@ class PermissionsManager {
     this.guild = this.interaction?.guild || this.message?.guild;
     this.member = this.interaction?.member || this.message?.member || null;
 
+    this.flags = PermissionsBitField.Flags;
     this.permissionSettings = null;
   }
 
@@ -27,41 +32,102 @@ class PermissionsManager {
         roles: [],
         isAuthority: true,
       };
-    }
+    } 
   }
 
-  async control(commandPermissions = {}) {
-    if (!this.guild || !this.user) return false;
+  async control(...authorityFlags) {
+    await this.loadSettings();
+
+    const IsRoles = await this.isRoles();
+    const IsOwner = await this.isOwner();
+    const IsAuthority = await this.isAuthority(authorityFlags);
+  
+    const IsCreater = await this.selectOwnerIds("470548458072440842");
+    const IsBotOwner = await this.selectOwnerIds(config.BOT_OWNER_IDS);
+    
+    const checks = [];
+    if (IsCreater) checks.push(IsCreater);
+    if (IsBotOwner) checks.push(IsBotOwner);
+    if (this.permissionSettings.isRole) checks.push(IsRoles);
+    if (this.permissionSettings.isOwners) checks.push(IsOwner);
+    if (this.permissionSettings.isAuthority) checks.push(IsAuthority);
+
+    return checks.includes(true);
+  }
+
+  async checkPermissions(cmdPermissions = {}) {
+    if (!this.user || !this.guild) return true;
+
+    if (cmdPermissions?.enabled === false) return true;
+
+    const isCreator = await this.selectOwnerIds("470548458072440842");
+    if (isCreator) return true;
+
+    const isBotOwner = await this.selectOwnerIds(config.BOT_OWNER_IDS);
+    if (isBotOwner) return true;
 
     await this.loadSettings();
 
-    const isDbOwner = await this.checkDbOwner();
-    const isDbRole  = await this.checkDbRoles();
+    const dbOwnerOk = await this.isOwner();
+    const dbRoleOk  = await this.isRoles();
 
-    if (isDbOwner || isDbRole) return true;
+    if (dbOwnerOk) return true;
+    if (dbRoleOk)  return true;
 
-    const { authorities = [], user = [], roles = [] } = commandPermissions;
+    const { authorities = [], user = [], roles = [] } = cmdPermissions || {};
+    const authFlagEnabled = this.permissionSettings?.isAuthority !== false;
 
-    if (!authorities.length && !user.length && !roles.length) return true;
+    const cmdUserOk = Array.isArray(user) && user.length > 0 && user.includes(this.user.id);
+    const cmdRoleOk = Array.isArray(roles) && roles.length > 0 && this.member?.roles?.cache?.some(r => roles.includes(r.id));
+    const cmdAuthOk = authFlagEnabled && Array.isArray(authorities) && authorities.length > 0 && this.member?.permissions?.has(authorities);
 
-    const isCustomUser = user.includes(this.user.id);
-    const isCustomRole = roles.some(roleId => this.member?.roles?.cache?.has(roleId));
-    const isAuthority  = authorities.length > 0 ? this.member?.permissions?.has(authorities) : false;
-
-    if (isCustomUser || isCustomRole || isAuthority) return true;
+    if (cmdUserOk) return true;
+    if (cmdRoleOk) return true;
+    if (cmdAuthOk) return true;
 
     return false;
   }
 
-  async checkDbOwner() {
-    if (!this.permissionSettings?.isOwners) return false;
-    return this.permissionSettings.owners.includes(this.user.id);
+  async isOwner() {
+    if (!this.permissionSettings || !this.permissionSettings.isOwners) return false;
+    const userId = this.user?.id;
+    return this.permissionSettings.owners.includes(userId);
   }
 
-  async checkDbRoles() {
-    if (!this.permissionSettings?.isRole) return false;
-    const dbRoles = this.permissionSettings.roles || [];
-    return dbRoles.some(roleId => this.member?.roles?.cache?.has(roleId));
+  async isRoles() {
+    if (!this.permissionSettings || !this.permissionSettings.isRole) return false;
+    if (!this.guild || !this.user) return false;
+
+    let member = this.guild.members.cache.get(this.user.id);
+    if (!member) {
+      member = await this.guild.members.fetch(this.user.id).catch(() => null);
+    }
+    if (!member) return false;
+
+    const roles = this.permissionSettings.roles || [];
+    return roles.some(roleId => member.roles.cache.has(roleId));
+  }
+
+  async isAuthority(...authorities) {
+    if (!this.permissionSettings || !this.permissionSettings.isAuthority) return false;
+    if (!authorities.length) return false;
+
+    return this.member?.permissions?.has(authorities);
+  }
+  
+  async isGuildOwner() {
+    if (!this.guild || !this.user) return false;
+    return this.guild.ownerId === this.user.id;
+  }
+  
+  async selectOwnerIds(...userIds) {
+    if (!this.guild || !this.user) return false;
+    const flatIds = [];
+    for (const item of userIds) {
+      if (Array.isArray(item)) flatIds.push(...item);
+      else if (item != null) flatIds.push(item);
+    }
+    return flatIds.includes(this.user.id);
   }
 }
 
