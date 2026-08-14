@@ -6,6 +6,17 @@ Install dependencies with `npm install`
 
 Run the bot with `npm start`
 
+### Authority command inside object keys
+```json
+permissions: {
+    enabled: true
+    authorities: [],
+    user: [],
+    roles: []
+}
+```
+
+
 ### **helpers/components**
 
 | Name              | About                       | values                                                  | Use                                                                                               |

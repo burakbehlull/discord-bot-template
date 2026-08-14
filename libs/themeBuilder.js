@@ -1,7 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { themes, colors } from '#data'
 
-import Utils from './utils.js'
+import { Utils } from '#helpers'
 
 class ThemeBuilder extends Utils {
 	constructor(client){

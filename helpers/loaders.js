@@ -97,21 +97,20 @@ async function eventExecuter(client, events){
 }
 
 async function commandExecuter(client, slashCommands, prefixCommands){
-	
-	client.prefixCommands = new Collection();
-	client.slashCommands = new Collection();
-	
-	if(prefixCommands.length > 0){
-		for (const pc of prefixCommands) {
-			client.prefixCommands.set(pc.name, pc.execute);
-		}	
-	}
-	
-	if(slashCommands.length > 0){
-		for (const sc of slashCommands) {
-			client.slashCommands.set(sc.name, sc.execute);
-		}
-	}
+  client.prefixCommands = new Collection();
+  client.slashCommands = new Collection();
+  
+  if(prefixCommands.length > 0){
+    for (const pc of prefixCommands) {
+      client.prefixCommands.set(pc.name, pc); 
+    } 
+  }
+
+  if(slashCommands.length > 0){
+    for (const sc of slashCommands) {
+      client.slashCommands.set(sc.name, sc);
+    }
+  }
 }
 
 export {
